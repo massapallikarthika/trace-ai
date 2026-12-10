@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #F5F2E9;
+  --color-paper: #FFFFFF;
+  --color-terracotta: #C4512D;
+  --color-forest: #263A32;
+  --color-charcoal: #22221F;
+  --color-muted: #66665D;
+  --color-rule: #D5D1C6;
+  --color-ivory-deep: #ECE7DA;
+
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #F5F2E9;
+    color: #22221F;
+    font-family: "Manrope", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: #F5F2E9;
+    background-image:
+      radial-gradient(rgba(34, 34, 31, 0.028) 1px, transparent 0),
+      linear-gradient(90deg, rgba(213, 209, 198, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(245, 242, 233, 0.96), rgba(245, 242, 233, 0.98));
+    background-size: 20px 20px, 120px 120px, 100% 100%;
+    color: #22221F;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #C4512D;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.archival-stamp {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  padding: 0.2rem 0.5rem;
+  display: inline-block;
+  line-height: 1.1;
+}
+
+.paper-surface {
+  background-color: #FFFFFF;
+  background-image: radial-gradient(rgba(34, 34, 31, 0.018) 0.75px, transparent 0);
+  background-size: 16px 16px;
+}
+
+.paper-rule {
+  border-color: #D5D1C6;
+}

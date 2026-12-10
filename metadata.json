@@ -1,0 +1,6 @@
+{
+  "name": "TRACE AI — Autonomous Forensic Intelligence & Recovery System",
+  "description": "Every lost object leaves a trail. An editorial forensic lost-and-found investigation bureau powered by four specialized AI agents for visual matching, witness memory reconstruction, digital item fingerprinting, and adaptive ownership verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

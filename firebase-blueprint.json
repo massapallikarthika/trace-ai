@@ -1,0 +1,671 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated bureau member profile without exposed PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "InvestigationCase": {
+      "title": "InvestigationCase",
+      "description": "A lost or found item dossier registered in the TRACE Recovery Bureau.",
+      "type": "object",
+      "properties": {
+        "caseNumber": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^TR-2026-[0-9]{4}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["lost", "found"]
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["bureau", "private"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "matched", "verifying", "recovered", "closed"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "locationName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "locality": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "landmark": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "pinCode": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "placeType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "hasCoordinates": {
+          "type": "boolean"
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "eventTimestamp": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "eventUtcTimestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "eventTimeStartUtc": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "eventTimeEndUtc": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "isApproximateTime": {
+          "type": "boolean"
+        },
+        "timeRangeLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "imageSrc": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "forensicProfile": {
+          "type": "object"
+        },
+        "linkedVaultId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "caseNumber",
+        "type",
+        "ownerId",
+        "ownerLabel",
+        "visibility",
+        "status",
+        "title",
+        "category",
+        "description",
+        "locationName",
+        "latitude",
+        "longitude",
+        "eventTimestamp",
+        "imageSrc",
+        "forensicProfile",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CasePrivateSecret": {
+      "title": "CasePrivateSecret",
+      "description": "Private ownership or hidden item verification clues accessible strictly to the case creator.",
+      "type": "object",
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "secretDetails": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "serialOrEngraving": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "hiddenContents": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["caseId", "ownerId", "secretDetails", "serialOrEngraving", "hiddenContents", "createdAt", "updatedAt"]
+    },
+    "VaultItem": {
+      "title": "VaultItem",
+      "description": "Private Digital Item Vault passport containing multimodal visual fingerprint and confidential ownership proof.",
+      "type": "object",
+      "properties": {
+        "registrationId": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^DV-2026-[0-9]{4}$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "brandModel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "purchaseDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "visualCharacteristics": {
+          "type": "object"
+        },
+        "distinctiveMarks": {
+          "type": "array"
+        },
+        "privateOwnershipEvidence": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "imageGallery": {
+          "type": "array"
+        },
+        "fingerprintHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["protected", "lost_reported", "recovered"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "registrationId",
+        "ownerId",
+        "name",
+        "category",
+        "brandModel",
+        "purchaseDate",
+        "visualCharacteristics",
+        "distinctiveMarks",
+        "privateOwnershipEvidence",
+        "imageGallery",
+        "fingerprintHash",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ForensicMatch": {
+      "title": "ForensicMatch",
+      "description": "Explainable weighted forensic match between a lost and a found case.",
+      "type": "object",
+      "properties": {
+        "lostCaseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "foundCaseId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lostOwnerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "foundOwnerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantIds": {
+          "type": "array"
+        },
+        "overallScore": {
+          "type": "number"
+        },
+        "evidenceCoverage": {
+          "type": "number"
+        },
+        "breakdown": {
+          "type": "object"
+        },
+        "matchingCharacteristics": {
+          "type": "array"
+        },
+        "conflictingCharacteristics": {
+          "type": "array"
+        },
+        "missingEvidence": {
+          "type": "array"
+        },
+        "recommendedAction": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "analysisMode": {
+          "type": "string",
+          "enum": ["ai_flash", "ai_fallback_lite", "deterministic_limited"]
+        },
+        "analysisNotice": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["candidate", "verifying", "verified", "rejected", "recovered"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "lostCaseId",
+        "foundCaseId",
+        "lostOwnerId",
+        "foundOwnerId",
+        "participantIds",
+        "overallScore",
+        "evidenceCoverage",
+        "breakdown",
+        "matchingCharacteristics",
+        "conflictingCharacteristics",
+        "missingEvidence",
+        "recommendedAction",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OwnershipVerification": {
+      "title": "OwnershipVerification",
+      "description": "Adaptive challenge-response ownership verification and fraud screening record.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lostOwnerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "foundOwnerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantIds": {
+          "type": "array"
+        },
+        "initiatorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "claimantId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questions": {
+          "type": "array"
+        },
+        "sealedRubricToken": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "claimantAnswers": {
+          "type": "array"
+        },
+        "fraudRiskLevel": {
+          "type": "string",
+          "enum": ["pending", "low", "elevated", "high"]
+        },
+        "consistencyScore": {
+          "type": "number"
+        },
+        "fraudSignals": {
+          "type": "array"
+        },
+        "evaluationSummary": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "handoffPlan": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "verificationPassed": {
+          "type": "boolean"
+        },
+        "insufficientEvidence": {
+          "type": "boolean"
+        },
+        "aiUnavailable": {
+          "type": "boolean"
+        },
+        "attemptCount": {
+          "type": "integer"
+        },
+        "maxAttempts": {
+          "type": "integer"
+        },
+        "attemptHistory": {
+          "type": "array"
+        },
+        "sealedDecisionToken": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "recoveryCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "recoveryCodeHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "recoveryCodeHint": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "recoveryCodeIssuedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recoveryCodeExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "handoverConfirmedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "manualReviewAudit": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending_claimant", "insufficient_evidence", "evaluated", "approved", "flagged", "recovered"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "matchId",
+        "lostOwnerId",
+        "foundOwnerId",
+        "participantIds",
+        "initiatorId",
+        "claimantId",
+        "questions",
+        "sealedRubricToken",
+        "claimantAnswers",
+        "fraudRiskLevel",
+        "consistencyScore",
+        "fraudSignals",
+        "evaluationSummary",
+        "handoffPlan",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemoryInterview": {
+      "title": "MemoryInterview",
+      "description": "Agent 2 witness memory reconstruction timeline session.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemSummary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed", "converted"]
+        },
+        "turns": {
+          "type": "array"
+        },
+        "timeline": {
+          "type": "array"
+        },
+        "confirmedFacts": {
+          "type": "array"
+        },
+        "uncertainInfo": {
+          "type": "array"
+        },
+        "suggestedLocations": {
+          "type": "array"
+        },
+        "generatedCaseId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "itemSummary",
+        "status",
+        "turns",
+        "timeline",
+        "confirmedFacts",
+        "uncertainInfo",
+        "suggestedLocations",
+        "generatedCaseId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BureauNotification": {
+      "title": "BureauNotification",
+      "description": "Investigation match, verification, and recovery notifications for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "type": {
+          "type": "string",
+          "enum": ["match_found", "verification_requested", "verification_result", "recovery_update"]
+        },
+        "relatedCaseId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "relatedMatchId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "actorId", "title", "message", "type", "relatedCaseId", "relatedMatchId", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile document."
+    },
+    "/cases/{caseId}": {
+      "schema": { "$ref": "#/entities/InvestigationCase" },
+      "description": "Lost and found investigation case dossiers."
+    },
+    "/cases/{caseId}/private_secrets/{secretId}": {
+      "schema": { "$ref": "#/entities/CasePrivateSecret" },
+      "description": "Private ownership secrets tied to a case, readable only by case owner."
+    },
+    "/vault_items/{itemId}": {
+      "schema": { "$ref": "#/entities/VaultItem" },
+      "description": "Private Digital Item Vault ownership passports."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/ForensicMatch" },
+      "description": "Forensic evidence match records connecting compatible lost and found cases."
+    },
+    "/verifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/OwnershipVerification" },
+      "description": "Adaptive ownership verification challenges and fraud detection evaluations."
+    },
+    "/interviews/{interviewId}": {
+      "schema": { "$ref": "#/entities/MemoryInterview" },
+      "description": "Memory reconstruction witness interview sessions."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/BureauNotification" },
+      "description": "User investigation alerts and recovery notifications."
+    }
+  }
+}
