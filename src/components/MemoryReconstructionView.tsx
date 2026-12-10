@@ -67,6 +67,7 @@ export function MemoryReconstructionView({
   const [witnessInput, setWitnessInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [analysisNotice, setAnalysisNotice] = useState('');
   const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
 
   const startSession = (e: FormEvent) => {
@@ -146,6 +147,7 @@ export function MemoryReconstructionView({
       setUncertainInfo(data.uncertainInfo || []);
       setSuggestedLocations(data.suggestedLocations || []);
       setDraftReport(data.draftReport || null);
+      setAnalysisNotice(typeof data.analysisNotice === 'string' ? data.analysisNotice : '');
       setWitnessInput('');
 
       const saved = await saveMemoryInterview(interviewId, {
@@ -233,10 +235,11 @@ export function MemoryReconstructionView({
               RTC bus, auto, railway platform), hostel/campus stops, and IST times without requesting personal identity details.
             </p>
             <div>
-              <label className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">
+              <label htmlFor="memory-item-summary" className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">
                 Missing Object Summary *
               </label>
               <input
+                id="memory-item-summary"
                 type="text"
                 required
                 maxLength={300}
@@ -294,7 +297,14 @@ export function MemoryReconstructionView({
                   <span>FOCUS: {questionFocus.toUpperCase()}</span>
                   <span className="tabular-nums">{progressPercent}% COMPLETE</span>
                 </div>
-                <div className="h-1.5 bg-[#ECE7DA] w-full">
+                <div
+                  role="progressbar"
+                  aria-label="Trail reconstruction progress"
+                  aria-valuenow={progressPercent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="h-1.5 bg-[#ECE7DA] w-full"
+                >
                   <div
                     className="h-full bg-[#263A32] transition-all duration-200"
                     style={{ width: `${progressPercent}%` }}
@@ -302,20 +312,30 @@ export function MemoryReconstructionView({
                 </div>
               </div>
 
+              {analysisNotice && (
+                <div className="border border-[#C4512D] bg-[#F5F2E9] p-3 text-xs font-mono text-[#22221F]">
+                  {analysisNotice}
+                </div>
+              )}
+
               <div className="pt-2">
                 <p className="font-mono text-[11px] uppercase text-[#C4512D] mb-2">Current Investigator Prompt</p>
                 <p className="font-serif text-xl leading-snug text-[#22221F]">{currentQuestion}</p>
               </div>
 
               <form onSubmit={submitWitnessStatement} className="space-y-3">
+                <label htmlFor="memory-witness-statement" className="sr-only">
+                  Witness statement for trail reconstruction
+                </label>
                 <textarea
+                  id="memory-witness-statement"
                   rows={4}
                   value={witnessInput}
                   onChange={(e) => setWitnessInput(e.target.value)}
                   placeholder="Describe where you last held it — e.g. college mess, hostel gate, TSRTC/BMTC bus, Metro platform, auto-rickshaw, temple counter, and approx. IST time (AM/PM)..."
                   className="w-full px-3.5 py-2.5 text-sm bg-[#F5F2E9]/40 border border-[#D5D1C6]"
                 />
-                {error && <p className="text-xs text-[#C4512D]">{error}</p>}
+                {error && <p role="alert" className="text-xs text-[#C4512D]">{error}</p>}
                 <div className="flex items-center justify-between gap-3">
                   <button
                     type="button"
@@ -439,18 +459,21 @@ export function MemoryReconstructionView({
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
                             <input
                               type="text"
+                              aria-label="Timeline stop IST time label"
                               value={entry.timeLabel}
                               onChange={(e) => updateTimelineEntry(entry.id, { timeLabel: e.target.value })}
                               className="px-2.5 py-1.5 text-xs font-mono bg-white border border-[#D5D1C6]"
                             />
                             <input
                               type="text"
+                              aria-label="Timeline stop location"
                               value={entry.location}
                               onChange={(e) => updateTimelineEntry(entry.id, { location: e.target.value })}
                               className="px-2.5 py-1.5 text-xs bg-white border border-[#D5D1C6]"
                             />
                             <input
                               type="text"
+                              aria-label="Timeline stop activity"
                               value={entry.activity}
                               onChange={(e) => updateTimelineEntry(entry.id, { activity: e.target.value })}
                               className="px-2.5 py-1.5 text-xs bg-white border border-[#D5D1C6]"

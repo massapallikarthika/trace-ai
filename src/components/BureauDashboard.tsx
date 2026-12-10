@@ -81,6 +81,7 @@ export function BureauDashboard({
   const [seeding, setSeeding] = useState(false);
   const [matchingCaseId, setMatchingCaseId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [dashboardError, setDashboardError] = useState('');
 
   const openInvestigationsCount = userCases.filter((c) => c.status !== 'recovered' && c.status !== 'closed').length;
   const potentialMatchesCount = matches.filter((m) => m.status !== 'rejected' && m.status !== 'recovered').length;
@@ -113,9 +114,12 @@ export function BureauDashboard({
   });
 
   const handleLoadSamples = async () => {
+    setDashboardError('');
     setSeeding(true);
     try {
       await onLoadReferenceCases();
+    } catch (err) {
+      setDashboardError(err instanceof Error ? err.message : 'Unable to load sample found cases.');
     } finally {
       setSeeding(false);
     }
@@ -178,6 +182,22 @@ export function BureauDashboard({
           </button>
         </div>
       </div>
+
+      {dashboardError && (
+        <div
+          role="alert"
+          className="bg-white border border-[#C4512D] px-4 py-3 text-xs text-[#C4512D] flex items-center justify-between gap-4"
+        >
+          <span>{dashboardError}</span>
+          <button
+            type="button"
+            onClick={() => setDashboardError('')}
+            className="underline cursor-pointer shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Real Application Data Summary */}
       {mode === 'bureau' && (
@@ -294,11 +314,12 @@ export function BureauDashboard({
         <div className="lg:col-span-8 space-y-5">
           {/* Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-1 p-1 bg-[#ECE7DA] border border-[#D5D1C6] self-start">
+            <div role="group" aria-label="Filter cases by report type" className="flex items-center gap-1 p-1 bg-[#ECE7DA] border border-[#D5D1C6] self-start">
               {(['all', 'lost', 'found'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
+                  aria-pressed={filterType === t}
                   onClick={() => setFilterType(t)}
                   className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                     filterType === t ? 'bg-white text-[#22221F] font-semibold' : 'text-[#66665D] hover:text-[#22221F]'
@@ -311,8 +332,12 @@ export function BureauDashboard({
 
             <div className="flex items-center gap-3 flex-1 sm:max-w-xs">
               <div className="relative w-full">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#66665D]" />
+                <label htmlFor="bureau-case-search" className="sr-only">
+                  Filter dossiers by case number, item, city, or district
+                </label>
+                <Search size={14} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-[#66665D]" />
                 <input
+                  id="bureau-case-search"
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -325,9 +350,12 @@ export function BureauDashboard({
                   type="button"
                   onClick={async () => {
                     if (refreshing) return;
+                    setDashboardError('');
                     setRefreshing(true);
                     try {
                       await onRefreshBureau();
+                    } catch (err) {
+                      setDashboardError(err instanceof Error ? err.message : 'Unable to refresh Bureau records.');
                     } finally {
                       setRefreshing(false);
                     }
@@ -336,7 +364,7 @@ export function BureauDashboard({
                   title="Refresh dossiers, matches, and alerts"
                   className="p-2 bg-white border border-[#D5D1C6] text-[#22221F] hover:bg-[#ECE7DA] shrink-0 cursor-pointer"
                 >
-                  <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+                  <RefreshCw size={14} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
                 </button>
               )}
             </div>
@@ -587,14 +615,18 @@ export function BureauDashboard({
                         <button
                           type="button"
                           onClick={async () => {
-                            await markNotificationRead(n.id);
-                            onNotificationRead(n.id);
+                            try {
+                              await markNotificationRead(n.id);
+                              onNotificationRead(n.id);
+                            } catch (err) {
+                              setDashboardError(err instanceof Error ? err.message : 'Unable to mark alert as read.');
+                            }
                           }}
                           className="text-[11px] font-mono text-[#263A32] hover:underline shrink-0 cursor-pointer"
                           title="Mark alert as read"
                           aria-label="Mark alert as read"
                         >
-                          <CheckCircle2 size={14} />
+                          <CheckCircle2 size={14} aria-hidden="true" />
                         </button>
                       )}
                     </div>

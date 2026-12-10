@@ -80,10 +80,11 @@ export function TopBar({
             </button>
           </nav>
         ) : (
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#66665D]">
+          <nav aria-label="Workspace navigation" className="hidden md:flex items-center gap-7 text-sm font-medium text-[#66665D]">
             <button
               type="button"
               onClick={() => handleLink('bureau')}
+              aria-current={currentView === 'bureau' ? 'page' : undefined}
               className={`hover:text-[#22221F] underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentView === 'bureau' ? 'text-[#22221F] underline font-semibold' : ''
               }`}
@@ -93,6 +94,7 @@ export function TopBar({
             <button
               type="button"
               onClick={() => handleLink('investigations')}
+              aria-current={currentView === 'investigations' || currentView === 'board' ? 'page' : undefined}
               className={`hover:text-[#22221F] underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentView === 'investigations' || currentView === 'board'
                   ? 'text-[#22221F] underline font-semibold'
@@ -104,6 +106,7 @@ export function TopBar({
             <button
               type="button"
               onClick={() => handleLink('trail')}
+              aria-current={currentView === 'trail' ? 'page' : undefined}
               className={`hover:text-[#22221F] underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentView === 'trail' ? 'text-[#22221F] underline font-semibold' : ''
               }`}
@@ -113,6 +116,7 @@ export function TopBar({
             <button
               type="button"
               onClick={() => handleLink('vault')}
+              aria-current={currentView === 'vault' ? 'page' : undefined}
               className={`hover:text-[#22221F] underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentView === 'vault' ? 'text-[#22221F] underline font-semibold' : ''
               }`}
@@ -143,14 +147,19 @@ export function TopBar({
             onClick={() => setMobileOpen((v) => !v)}
             className="md:hidden p-2 border border-[#D5D1C6] text-[#22221F] cursor-pointer"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-menu"
           >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#D5D1C6] bg-[#FFFFFF] px-6 py-4 flex flex-col gap-3 text-sm">
+        <div
+          id="mobile-nav-menu"
+          className="md:hidden border-t border-[#D5D1C6] bg-[#FFFFFF] px-6 py-4 flex flex-col gap-3 text-sm"
+        >
           {!isSignedIn ? (
             <>
               <button
@@ -180,16 +189,36 @@ export function TopBar({
             </>
           ) : (
             <>
-              <button type="button" onClick={() => handleLink('bureau')} className="text-left py-2 text-[#22221F]">
+              <button
+                type="button"
+                onClick={() => handleLink('bureau')}
+                aria-current={currentView === 'bureau' ? 'page' : undefined}
+                className="text-left py-2 text-[#22221F]"
+              >
                 Bureau
               </button>
-              <button type="button" onClick={() => handleLink('investigations')} className="text-left py-2 text-[#22221F]">
+              <button
+                type="button"
+                onClick={() => handleLink('investigations')}
+                aria-current={currentView === 'investigations' || currentView === 'board' ? 'page' : undefined}
+                className="text-left py-2 text-[#22221F]"
+              >
                 Investigations
               </button>
-              <button type="button" onClick={() => handleLink('trail')} className="text-left py-2 text-[#22221F]">
+              <button
+                type="button"
+                onClick={() => handleLink('trail')}
+                aria-current={currentView === 'trail' ? 'page' : undefined}
+                className="text-left py-2 text-[#22221F]"
+              >
                 Trail Interview
               </button>
-              <button type="button" onClick={() => handleLink('vault')} className="text-left py-2 text-[#22221F]">
+              <button
+                type="button"
+                onClick={() => handleLink('vault')}
+                aria-current={currentView === 'vault' ? 'page' : undefined}
+                className="text-left py-2 text-[#22221F]"
+              >
                 Item Vault
               </button>
               <button type="button" onClick={onOpenCase} className="text-left py-2 font-semibold text-[#C4512D]">

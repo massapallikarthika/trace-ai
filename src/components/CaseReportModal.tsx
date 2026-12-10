@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Crosshair, ExternalLink, MapPin, Upload, X } from 'lucide-react';
 import { compressImageFile } from '../lib/imageUtils.ts';
-import { createInvestigationCase } from '../lib/bureauService.ts';
+import { createInvestigationCase, fetchBureauCases } from '../lib/bureauService.ts';
+import { ITEM_CATEGORIES, REFERENCE_SPECIMENS } from '../lib/caseConstants.ts';
 import { extractDeterministicProfile } from '../lib/forensicScoring.ts';
 import { runMatchingScan, runWithAbortTimeout } from '../lib/matchingPipeline.ts';
 import {
@@ -51,24 +52,6 @@ interface CaseReportModalProps {
   onCreated: (newCase: InvestigationCase, matches: ForensicMatch[], scanSummary?: ScanSummary) => void;
 }
 
-const CATEGORIES = [
-  'Camera & Optics',
-  'Watches & Jewelry',
-  'Electronics & Audio',
-  'Stationery & Documents',
-  'Keys & Accessories',
-  'Bags & Luggage',
-  'Other Personal Item',
-];
-
-const REFERENCE_SPECIMENS = [
-  { label: 'Rangefinder Camera', src: '/src/assets/images/evidence_leather_camera_1796879184510.jpg' },
-  { label: 'Field Watch', src: '/src/assets/images/evidence_mechanical_watch_1796879184208.jpg' },
-  { label: 'Fountain Pen & Journal', src: '/src/assets/images/evidence_fountain_pen_1796879185327.jpg' },
-  { label: 'Wireless Headphones', src: '/src/assets/images/evidence_headphones_case_1796879184567.jpg' },
-  { label: 'Leather Keyring', src: '/src/assets/images/evidence_brass_keyring_1796879185099.jpg' },
-];
-
 export function CaseReportModal({
   initialType,
   prefill,
@@ -84,7 +67,7 @@ export function CaseReportModal({
 
   const [type, setType] = useState<CaseType>(initialType);
   const [title, setTitle] = useState(prefill?.title || '');
-  const [category, setCategory] = useState(prefill?.category || CATEGORIES[0]);
+  const [category, setCategory] = useState<string>(prefill?.category || ITEM_CATEGORIES[0]);
   const [description, setDescription] = useState(prefill?.description || '');
 
   // Indian Location System
@@ -127,6 +110,16 @@ export function CaseReportModal({
   const [submitting, setSubmitting] = useState(false);
   const [stageMessage, setStageMessage] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, submitting]);
 
   const handleFileChange = async (file: File | undefined) => {
     if (!file) return;
@@ -330,7 +323,6 @@ export function CaseReportModal({
         deps: {
           fetchBureauCasesFn: async () => {
             try {
-              const { fetchBureauCases } = await import('../lib/bureauService.ts');
               const fresh = await fetchBureauCases();
               return fresh.length > 0 ? fresh : existingBureauCases;
             } catch {
@@ -350,14 +342,21 @@ export function CaseReportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#22221F]/40 flex items-center justify-center p-4 overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="case-report-modal-title"
+      className="fixed inset-0 z-50 bg-[#22221F]/40 flex items-center justify-center p-4 overflow-y-auto"
+    >
       <div className="bg-white border border-[#22221F] max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 lg:p-8">
         <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#D5D1C6] mb-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-[#C4512D] mb-1">
               Forensic Dossier Intake · India (IST / UTC+05:30)
             </p>
-            <h2 className="font-serif text-2xl font-semibold">Open Investigation Case</h2>
+            <h2 id="case-report-modal-title" className="font-serif text-2xl font-semibold">
+              Open Investigation Case
+            </h2>
           </div>
           <button
             type="button"
@@ -365,7 +364,7 @@ export function CaseReportModal({
             className="p-2 border border-[#D5D1C6] hover:bg-[#F5F2E9] cursor-pointer"
             aria-label="Close modal"
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
@@ -376,6 +375,7 @@ export function CaseReportModal({
               <button
                 key={t}
                 type="button"
+                aria-pressed={type === t}
                 onClick={() => setType(t)}
                 className={`py-2.5 px-4 text-sm font-medium border transition-colors cursor-pointer ${
                   type === t
@@ -390,10 +390,11 @@ export function CaseReportModal({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#66665D] mb-1.5">
+              <label htmlFor="case-title-input" className="block text-xs font-mono uppercase tracking-wider text-[#66665D] mb-1.5">
                 Item Name / Headline *
               </label>
               <input
+                id="case-title-input"
                 type="text"
                 required
                 maxLength={120}
@@ -405,15 +406,16 @@ export function CaseReportModal({
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#66665D] mb-1.5">
+              <label htmlFor="case-category-select" className="block text-xs font-mono uppercase tracking-wider text-[#66665D] mb-1.5">
                 Category *
               </label>
               <select
+                id="case-category-select"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white border border-[#D5D1C6]"
               >
-                {CATEGORIES.map((cat) => (
+                {ITEM_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
@@ -423,10 +425,11 @@ export function CaseReportModal({
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-[#66665D] mb-1.5">
+            <label htmlFor="case-description-input" className="block text-xs font-mono uppercase tracking-wider text-[#66665D] mb-1.5">
               Physical Description &amp; Distinctive Wear *
             </label>
             <textarea
+              id="case-description-input"
               required
               rows={3}
               maxLength={2000}
@@ -451,6 +454,7 @@ export function CaseReportModal({
               <div className="flex items-center border border-[#D5D1C6] bg-white">
                 <button
                   type="button"
+                  aria-pressed={timePrecision === 'exact'}
                   onClick={() => setTimePrecision('exact')}
                   className={`px-3 py-1 text-xs font-mono cursor-pointer ${
                     timePrecision === 'exact' ? 'bg-[#22221F] text-white' : 'text-[#66665D]'
@@ -460,6 +464,7 @@ export function CaseReportModal({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={timePrecision === 'approximate'}
                   onClick={() => setTimePrecision('approximate')}
                   className={`px-3 py-1 text-xs font-mono cursor-pointer ${
                     timePrecision === 'approximate' ? 'bg-[#22221F] text-white' : 'text-[#66665D]'
@@ -472,10 +477,11 @@ export function CaseReportModal({
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
               <div className="md:col-span-5">
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-ist-date" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   Date ({istDate ? formatIstDate(istDate) : 'DD/MM/YYYY'}) *
                 </label>
                 <input
+                  id="case-ist-date"
                   type="date"
                   required
                   value={istDate}
@@ -487,8 +493,9 @@ export function CaseReportModal({
               {timePrecision === 'exact' ? (
                 <div className="md:col-span-7 grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">Hour</label>
+                    <label htmlFor="case-ist-hour" className="block text-xs font-mono uppercase text-[#66665D] mb-1">Hour</label>
                     <select
+                      id="case-ist-hour"
                       value={hour12}
                       onChange={(e) => setHour12(Number(e.target.value))}
                       className="w-full px-2.5 py-2 text-sm font-mono bg-white border border-[#D5D1C6]"
@@ -501,8 +508,9 @@ export function CaseReportModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">Min</label>
+                    <label htmlFor="case-ist-minute" className="block text-xs font-mono uppercase text-[#66665D] mb-1">Min</label>
                     <select
+                      id="case-ist-minute"
                       value={minute}
                       onChange={(e) => setMinute(Number(e.target.value))}
                       className="w-full px-2.5 py-2 text-sm font-mono bg-white border border-[#D5D1C6]"
@@ -515,8 +523,9 @@ export function CaseReportModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">AM / PM</label>
+                    <label htmlFor="case-ist-period" className="block text-xs font-mono uppercase text-[#66665D] mb-1">AM / PM</label>
                     <select
+                      id="case-ist-period"
                       value={period}
                       onChange={(e) => setPeriod(e.target.value as 'AM' | 'PM')}
                       className="w-full px-2.5 py-2 text-sm font-mono bg-white border border-[#D5D1C6]"
@@ -528,10 +537,11 @@ export function CaseReportModal({
                 </div>
               ) : (
                 <div className="md:col-span-7">
-                  <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                  <label htmlFor="case-ist-band" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                     Approximate IST Time Band
                   </label>
                   <select
+                    id="case-ist-band"
                     value={approxWindowId}
                     onChange={(e) => setApproxWindowId(e.target.value)}
                     className="w-full px-3 py-2 text-sm font-mono bg-white border border-[#D5D1C6]"
@@ -552,7 +562,7 @@ export function CaseReportModal({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-mono text-xs uppercase tracking-wider text-[#263A32] font-medium flex items-center gap-1.5">
-                  <MapPin size={13} />
+                  <MapPin size={13} aria-hidden="true" />
                   {type === 'lost' ? 'Last Known Indian Location' : 'Found Indian Location'} (Default: India)
                 </p>
                 <p className="text-[11px] text-[#66665D]">
@@ -566,7 +576,7 @@ export function CaseReportModal({
                   disabled={locatingGps}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-[#22221F] bg-[#F5F2E9] hover:bg-[#ECE7DA] cursor-pointer"
                 >
-                  <Crosshair size={13} />
+                  <Crosshair size={13} aria-hidden="true" />
                   {locatingGps ? 'Locating...' : 'Use Current GPS'}
                 </button>
                 {hasCoordinates && (
@@ -583,8 +593,9 @@ export function CaseReportModal({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">Country</label>
+                <label htmlFor="case-country-input" className="block text-xs font-mono uppercase text-[#66665D] mb-1">Country</label>
                 <input
+                  id="case-country-input"
                   type="text"
                   value="India"
                   readOnly
@@ -592,10 +603,11 @@ export function CaseReportModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-state-select" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   State / Union Territory *
                 </label>
                 <select
+                  id="case-state-select"
                   required
                   value={stateName}
                   onChange={(e) => setStateName(e.target.value)}
@@ -610,10 +622,11 @@ export function CaseReportModal({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-place-type-select" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   Place Type
                 </label>
                 <select
+                  id="case-place-type-select"
                   value={placeType}
                   onChange={(e) => setPlaceType(e.target.value)}
                   className="w-full px-3 py-2 text-sm bg-white border border-[#D5D1C6]"
@@ -629,8 +642,9 @@ export function CaseReportModal({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">District</label>
+                <label htmlFor="case-district-input" className="block text-xs font-mono uppercase text-[#66665D] mb-1">District</label>
                 <input
+                  id="case-district-input"
                   type="text"
                   maxLength={80}
                   value={district}
@@ -640,10 +654,11 @@ export function CaseReportModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-city-input" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   City / Town / Village *
                 </label>
                 <input
+                  id="case-city-input"
                   type="text"
                   required
                   maxLength={80}
@@ -654,10 +669,11 @@ export function CaseReportModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-pincode-input" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   6-Digit PIN Code (Optional)
                 </label>
                 <input
+                  id="case-pincode-input"
                   type="text"
                   maxLength={6}
                   inputMode="numeric"
@@ -671,10 +687,11 @@ export function CaseReportModal({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-locality-input" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   Locality / Area / Campus *
                 </label>
                 <input
+                  id="case-locality-input"
                   type="text"
                   required
                   maxLength={100}
@@ -685,10 +702,11 @@ export function CaseReportModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-landmark-input" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   Landmark / Gate / Platform / Bus Bay
                 </label>
                 <input
+                  id="case-landmark-input"
                   type="text"
                   maxLength={120}
                   value={landmark}
@@ -701,10 +719,11 @@ export function CaseReportModal({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#ECE7DA]">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-latitude-input" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   Latitude (Optional GPS)
                 </label>
                 <input
+                  id="case-latitude-input"
                   type="number"
                   step="0.00001"
                   value={latitude}
@@ -717,10 +736,11 @@ export function CaseReportModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-mono uppercase text-[#66665D] mb-1">
+                <label htmlFor="case-longitude-input" className="block text-xs font-mono uppercase text-[#66665D] mb-1">
                   Longitude (Optional GPS)
                 </label>
                 <input
+                  id="case-longitude-input"
                   type="number"
                   step="0.00001"
                   value={longitude}
@@ -773,9 +793,9 @@ export function CaseReportModal({
           {/* Evidence Photograph */}
           <div className="border border-[#D5D1C6] p-4 bg-[#F5F2E9]/50 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="text-xs font-mono uppercase tracking-wider text-[#22221F] font-medium">
+              <span className="text-xs font-mono uppercase tracking-wider text-[#22221F] font-medium">
                 Evidence Photograph (Optional — missing photo lowers coverage)
-              </label>
+              </span>
               {imageSrc && (
                 <button
                   type="button"
@@ -789,13 +809,13 @@ export function CaseReportModal({
 
             <div className="flex flex-wrap items-center gap-3">
               <label className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#22221F] text-xs font-semibold cursor-pointer hover:bg-[#ECE7DA]">
-                <Upload size={14} />
+                <Upload size={14} aria-hidden="true" />
                 Upload Photo
                 <input
                   type="file"
                   accept="image/*"
                   onChange={(e) => handleFileChange(e.target.files?.[0])}
-                  className="hidden"
+                  className="sr-only"
                 />
               </label>
               <span className="text-xs text-[#66665D]">Or select an archival specimen to test:</span>
@@ -803,6 +823,7 @@ export function CaseReportModal({
                 <button
                   key={spec.label}
                   type="button"
+                  aria-pressed={imageSrc === spec.src}
                   onClick={() => setImageSrc(spec.src)}
                   className={`px-2.5 py-1 text-xs border cursor-pointer ${
                     imageSrc === spec.src
@@ -831,35 +852,47 @@ export function CaseReportModal({
               Private Verification Clues (Hidden from Public Bureau · Used by Agent 4)
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="case-secret-serial" className="sr-only">Serial fragment, initials, or hidden mark</label>
+                <input
+                  id="case-secret-serial"
+                  type="text"
+                  maxLength={200}
+                  value={serialOrEngraving}
+                  onChange={(e) => setSerialOrEngraving(e.target.value)}
+                  placeholder="Serial fragment, initials, or hidden mark"
+                  className="w-full px-3 py-2 text-sm bg-[#F5F2E9]/50 border border-[#D5D1C6]"
+                />
+              </div>
+              <div>
+                <label htmlFor="case-secret-contents" className="sr-only">Contents inside case or pocket</label>
+                <input
+                  id="case-secret-contents"
+                  type="text"
+                  maxLength={500}
+                  value={hiddenContents}
+                  onChange={(e) => setHiddenContents(e.target.value)}
+                  placeholder="Contents inside case/pocket (e.g. Metro card, hostel tag)"
+                  className="w-full px-3 py-2 text-sm bg-[#F5F2E9]/50 border border-[#D5D1C6]"
+                />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="case-secret-other" className="sr-only">Additional private verification detail</label>
               <input
+                id="case-secret-other"
                 type="text"
-                maxLength={200}
-                value={serialOrEngraving}
-                onChange={(e) => setSerialOrEngraving(e.target.value)}
-                placeholder="Serial fragment, initials, or hidden mark"
-                className="w-full px-3 py-2 text-sm bg-[#F5F2E9]/50 border border-[#D5D1C6]"
-              />
-              <input
-                type="text"
-                maxLength={500}
-                value={hiddenContents}
-                onChange={(e) => setHiddenContents(e.target.value)}
-                placeholder="Contents inside case/pocket (e.g. Metro card, hostel tag)"
+                maxLength={1500}
+                value={secretDetails}
+                onChange={(e) => setSecretDetails(e.target.value)}
+                placeholder="Any other private detail only the true holder or owner knows"
                 className="w-full px-3 py-2 text-sm bg-[#F5F2E9]/50 border border-[#D5D1C6]"
               />
             </div>
-            <input
-              type="text"
-              maxLength={1500}
-              value={secretDetails}
-              onChange={(e) => setSecretDetails(e.target.value)}
-              placeholder="Any other private detail only the true holder or owner knows"
-              className="w-full px-3 py-2 text-sm bg-[#F5F2E9]/50 border border-[#D5D1C6]"
-            />
           </div>
 
           {error && (
-            <p className="text-sm text-[#C4512D] border border-[#C4512D] bg-[#F5F2E9] px-4 py-2.5">
+            <p role="alert" className="text-sm text-[#C4512D] border border-[#C4512D] bg-[#F5F2E9] px-4 py-2.5">
               {error}
             </p>
           )}

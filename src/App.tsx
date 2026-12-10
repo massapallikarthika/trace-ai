@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { auth, googleProvider } from './lib/firebase.ts';
 import {
@@ -121,10 +121,18 @@ export default function App() {
   useEffect(() => {
     if (!user || scanProgress || modalOpen) return;
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       loadBureauData(user.uid).catch(() => {});
     }, 25_000);
     return () => clearInterval(interval);
   }, [user, scanProgress, modalOpen, loadBureauData]);
+
+  const deduplicatedCases = useMemo(() => {
+    const byId = new Map<string, InvestigationCase>();
+    for (const c of userCases) byId.set(c.id, c);
+    for (const c of bureauCases) byId.set(c.id, c);
+    return Array.from(byId.values());
+  }, [userCases, bureauCases]);
 
   const handleSignIn = async (pendingType?: CaseType) => {
     setAuthError('');
@@ -230,6 +238,12 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F5F2E9] text-[#22221F]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-[#22221F] focus:text-white focus:px-4 focus:py-2 focus:text-xs focus:font-mono"
+      >
+        Skip to main content
+      </a>
       <TopBar
         currentView={view}
         isSignedIn={Boolean(user)}
@@ -241,7 +255,10 @@ export default function App() {
 
       {authError && (
         <div className="max-w-[1200px] mx-auto px-6 pt-4">
-          <div className="bg-white border border-[#C4512D] px-4 py-3 text-xs text-[#C4512D] flex items-center justify-between">
+          <div
+            role="alert"
+            className="bg-white border border-[#C4512D] px-4 py-3 text-xs text-[#C4512D] flex items-center justify-between"
+          >
             <span>{authError}</span>
             <button type="button" onClick={() => setAuthError('')} className="underline cursor-pointer">
               Dismiss
@@ -250,7 +267,7 @@ export default function App() {
         </div>
       )}
 
-      <main>
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
         {!user || view === 'landing' ? (
           <LandingPage
             onReportLost={() => openReportModal('lost')}
@@ -302,7 +319,7 @@ export default function App() {
                 }
               }
               if (notif.relatedCaseId) {
-                const target = [...userCases, ...bureauCases].find((c) => c.id === notif.relatedCaseId);
+                const target = deduplicatedCases.find((c) => c.id === notif.relatedCaseId);
                 if (target) {
                   setActiveMatch(null);
                   setActiveSoloCase(target);
@@ -322,7 +339,7 @@ export default function App() {
                 : null
             }
             soloCase={activeSoloCase}
-            allCases={[...userCases, ...bureauCases]}
+            allCases={deduplicatedCases}
             verifications={verifications}
             currentUserId={user.uid}
             onBack={() => setView('bureau')}

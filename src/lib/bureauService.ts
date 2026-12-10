@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from './firebase.ts';
 import { formatIndianLocationLine } from './indianGeoTime.ts';
+import { canTransitionCaseStatus, canTransitionMatchStatus } from './workflowTransitions.ts';
 import type {
   BureauNotification,
   CasePrivateSecret,
@@ -253,6 +254,13 @@ export async function fetchCasePrivateSecret(caseId: string): Promise<CasePrivat
 export async function updateOwnCaseStatus(caseId: string, status: CaseStatus): Promise<void> {
   const path = `cases/${caseId}`;
   try {
+    const snap = await getDoc(doc(db, 'cases', caseId));
+    if (snap.exists()) {
+      const currentStatus = (snap.data() as { status?: CaseStatus }).status;
+      if (currentStatus && !canTransitionCaseStatus(currentStatus, status)) {
+        throw new Error(`Invalid case workflow transition from "${currentStatus}" to "${status}".`);
+      }
+    }
     await updateDoc(doc(db, 'cases', caseId), {
       status,
       updatedAt: serverTimestamp(),
@@ -357,6 +365,13 @@ export async function updateMatchStatus(
 ): Promise<void> {
   const path = `matches/${matchId}`;
   try {
+    const snap = await getDoc(doc(db, 'matches', matchId));
+    if (snap.exists()) {
+      const currentStatus = (snap.data() as { status?: ForensicMatch['status'] }).status;
+      if (currentStatus && !canTransitionMatchStatus(currentStatus, status)) {
+        throw new Error(`Invalid match workflow transition from "${currentStatus}" to "${status}".`);
+      }
+    }
     await updateDoc(doc(db, 'matches', matchId), {
       status,
       recommendedAction: clip(recommendedAction, 400),

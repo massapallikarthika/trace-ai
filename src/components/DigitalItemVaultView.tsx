@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Plus, ScanSearch, Shield, Trash2, Upload } from 'lucide-react';
 import { compressImageFile } from '../lib/imageUtils.ts';
 import { createVaultItem, deleteVaultItem } from '../lib/bureauService.ts';
+import { VAULT_SPECIMENS } from '../lib/caseConstants.ts';
 import { matchVaultItemAgainstFoundCases } from '../lib/forensicScoring.ts';
 import { runWithAbortTimeout } from '../lib/matchingPipeline.ts';
 import { formatIstDate, getCurrentIstDefaults } from '../lib/indianGeoTime.ts';
@@ -19,12 +20,6 @@ interface DigitalItemVaultViewProps {
   onFileLostFromVault: (item: VaultItem) => void;
   onInspectFoundCase?: (foundCase: InvestigationCase) => void;
 }
-
-const VAULT_SPECIMENS = [
-  { label: 'Rangefinder Camera', src: '/src/assets/images/evidence_leather_camera_1796879184510.jpg' },
-  { label: 'Field Watch', src: '/src/assets/images/evidence_mechanical_watch_1796879184208.jpg' },
-  { label: 'Brass Keyring', src: '/src/assets/images/evidence_brass_keyring_1796879185099.jpg' },
-];
 
 export function DigitalItemVaultView({
   vaultItems,
@@ -167,9 +162,10 @@ export function DigitalItemVaultView({
         <button
           type="button"
           onClick={() => setShowRegister((v) => !v)}
+          aria-expanded={showRegister}
           className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#263A32] text-white text-xs font-semibold hover:bg-[#1a2923] cursor-pointer"
         >
-          <Plus size={14} />
+          <Plus size={14} aria-hidden="true" />
           {showRegister ? 'Close Registration Form' : 'Register New Belonging'}
         </button>
       </div>
@@ -200,8 +196,11 @@ export function DigitalItemVaultView({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">Item Name *</label>
+              <label htmlFor="vault-item-name" className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">
+                Item Name *
+              </label>
               <input
+                id="vault-item-name"
                 type="text"
                 required
                 maxLength={120}
@@ -212,8 +211,11 @@ export function DigitalItemVaultView({
               />
             </div>
             <div>
-              <label className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">Category</label>
+              <label htmlFor="vault-item-category" className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">
+                Category
+              </label>
               <input
+                id="vault-item-category"
                 type="text"
                 maxLength={60}
                 value={category}
@@ -222,8 +224,11 @@ export function DigitalItemVaultView({
               />
             </div>
             <div>
-              <label className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">Brand &amp; Model</label>
+              <label htmlFor="vault-item-brand" className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">
+                Brand &amp; Model
+              </label>
               <input
+                id="vault-item-brand"
                 type="text"
                 maxLength={120}
                 value={brandModel}
@@ -236,8 +241,11 @@ export function DigitalItemVaultView({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">Acquisition Date</label>
+              <label htmlFor="vault-purchase-date" className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">
+                Acquisition Date
+              </label>
               <input
+                id="vault-purchase-date"
                 type="date"
                 value={purchaseDate}
                 onChange={(e) => setPurchaseDate(e.target.value)}
@@ -245,10 +253,11 @@ export function DigitalItemVaultView({
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">
+              <label htmlFor="vault-private-proof" className="block font-mono text-xs uppercase text-[#66665D] mb-1.5">
                 Private Ownership Proof (Serial numbers, receipts, hidden engravings)
               </label>
               <input
+                id="vault-private-proof"
                 type="text"
                 maxLength={2000}
                 value={privateEvidence}
@@ -263,13 +272,13 @@ export function DigitalItemVaultView({
           <div className="border border-[#D5D1C6] p-4 bg-[#F5F2E9]/40 space-y-3">
             <div className="flex flex-wrap items-center gap-3">
               <label className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#22221F] text-xs font-semibold cursor-pointer">
-                <Upload size={14} />
+                <Upload size={14} aria-hidden="true" />
                 Add Angle Photo ({gallery.length}/4)
                 <input
                   type="file"
                   accept="image/*"
                   onChange={(e) => handleUploadPhoto(e.target.files?.[0])}
-                  className="hidden"
+                  className="sr-only"
                 />
               </label>
               <span className="text-xs text-[#66665D]">Sample studio shots:</span>
@@ -292,9 +301,10 @@ export function DigitalItemVaultView({
                     <button
                       type="button"
                       onClick={() => setGallery((p) => p.filter((_, idx) => idx !== i))}
+                      aria-label={`Remove angle photo ${i + 1}`}
                       className="absolute top-1 right-1 bg-white border border-[#D5D1C6] p-1 text-xs cursor-pointer"
                     >
-                      <Trash2 size={12} />
+                      <Trash2 size={12} aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -308,20 +318,28 @@ export function DigitalItemVaultView({
               Annotate Distinctive Scratches, Stickers or Marks
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                value={markLabel}
-                onChange={(e) => setMarkLabel(e.target.value)}
-                placeholder="e.g. Brass chip near frame lever"
-                className="px-3 py-2 text-sm border border-[#D5D1C6]"
-              />
-              <input
-                type="text"
-                value={markLoc}
-                onChange={(e) => setMarkLoc(e.target.value)}
-                placeholder="Location on object (e.g. Top-left plate)"
-                className="px-3 py-2 text-sm border border-[#D5D1C6]"
-              />
+              <div>
+                <label htmlFor="vault-mark-label" className="sr-only">Distinctive mark description</label>
+                <input
+                  id="vault-mark-label"
+                  type="text"
+                  value={markLabel}
+                  onChange={(e) => setMarkLabel(e.target.value)}
+                  placeholder="e.g. Brass chip near frame lever"
+                  className="w-full px-3 py-2 text-sm border border-[#D5D1C6]"
+                />
+              </div>
+              <div>
+                <label htmlFor="vault-mark-location" className="sr-only">Mark location on object</label>
+                <input
+                  id="vault-mark-location"
+                  type="text"
+                  value={markLoc}
+                  onChange={(e) => setMarkLoc(e.target.value)}
+                  placeholder="Location on object (e.g. Top-left plate)"
+                  className="w-full px-3 py-2 text-sm border border-[#D5D1C6]"
+                />
+              </div>
               <button
                 type="button"
                 onClick={addAnnotation}
@@ -341,7 +359,7 @@ export function DigitalItemVaultView({
             )}
           </div>
 
-          {error && <p className="text-sm text-[#C4512D]">{error}</p>}
+          {error && <p role="alert" className="text-sm text-[#C4512D]">{error}</p>}
 
           <div className="flex justify-end gap-3 pt-3 border-t border-[#D5D1C6]">
             <button
@@ -409,13 +427,18 @@ export function DigitalItemVaultView({
                     <button
                       type="button"
                       onClick={async () => {
-                        await deleteVaultItem(item.id);
-                        await onRefresh();
+                        setError('');
+                        try {
+                          await deleteVaultItem(item.id);
+                          await onRefresh();
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'Unable to remove passport from Vault.');
+                        }
                       }}
                       className="p-2 border border-[#D5D1C6] text-[#66665D] hover:text-[#C4512D] cursor-pointer"
-                      aria-label="Remove passport"
+                      aria-label={`Remove passport ${item.name}`}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={14} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -485,10 +508,11 @@ export function DigitalItemVaultView({
                         </span>
                         <button
                           type="button"
+                          aria-expanded={revealed}
                           onClick={() => setRevealedIds((p) => ({ ...p, [item.id]: !p[item.id] }))}
                           className="inline-flex items-center gap-1 text-xs font-mono text-[#22221F] hover:underline cursor-pointer"
                         >
-                          {revealed ? <EyeOff size={13} /> : <Eye size={13} />}
+                          {revealed ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
                           {revealed ? 'Conceal' : 'Reveal'}
                         </button>
                       </div>
